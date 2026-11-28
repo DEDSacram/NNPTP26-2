@@ -154,6 +154,30 @@ class TaskCliHandlerTest {
     }
 
     @Test
+    void listMatchesTheExactLabelIgnoringCaseAndSpaces() {
+        var matching = tasks.createTask(projectId, "Database change", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(matching.getId(), "backend");
+        var other = tasks.createTask(projectId, "Backend documentation", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(other.getId(), "backend-docs");
+
+        handler.handle(List.of("list", "--label", " BACKEND "));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8))
+                .contains(matching.getTitle()).doesNotContain(other.getTitle());
+    }
+
+    @Test
+    void listReportsNoTasksWhenTheLabelDoesNotMatch() {
+        var task = tasks.createTask(projectId, "Documentation", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(task.getId(), "docs");
+
+        handler.handle(List.of("list", "--label", "backend"));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8).strip()).isEqualTo("No tasks found.");
+        assertThat(stderr.toString(StandardCharsets.UTF_8)).isEmpty();
+    }
+
+    @Test
     void labelsCanBeAddedAndRemoved() {
         var task = tasks.createTask(projectId, "Review", "", Priority.MEDIUM, null, null);
         handler.handle(List.of("label", "ADD", task.getId().toString(), "backend"));
