@@ -154,16 +154,19 @@ class TaskCliHandlerTest {
     }
 
     @Test
-    void listMatchesTheExactLabelIgnoringCaseAndSpaces() {
-        var matching = tasks.createTask(projectId, "Database change", "", Priority.MEDIUM, null, null);
-        tasks.addLabel(matching.getId(), "backend");
-        var other = tasks.createTask(projectId, "Backend documentation", "", Priority.MEDIUM, null, null);
-        tasks.addLabel(other.getId(), "backend-docs");
+    void listFindsAllTasksWithTheExactLabel() {
+        var database = tasks.createTask(projectId, "Database change", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(database.getId(), "backend");
+        var endpoint = tasks.createTask(projectId, "API endpoint", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(endpoint.getId(), "api");
+        tasks.addLabel(endpoint.getId(), "backend");
+        var docs = tasks.createTask(projectId, "Backend documentation", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(docs.getId(), "backend-docs");
 
         handler.handle(List.of("list", "--label", " BACKEND "));
 
         assertThat(stdout.toString(StandardCharsets.UTF_8))
-                .contains(matching.getTitle()).doesNotContain(other.getTitle());
+                .contains(database.getTitle(), endpoint.getTitle()).doesNotContain(docs.getTitle());
     }
 
     @Test
