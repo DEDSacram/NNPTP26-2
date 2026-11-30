@@ -64,6 +64,7 @@ final class WorklogCliHandler implements CliCommandHandler {
                     for (Worklog w : worklogs) {
                         out.println(w.timestamp() + " | " + w.durationMinutes() + " min | " + w.author() + (w.description().isEmpty() ? "" : " | " + w.description()));
                     }
+                    out.println("Total: " + task.getTotalRecordedMinutes() + " min");
                 }
             }
             
