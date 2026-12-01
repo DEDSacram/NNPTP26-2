@@ -137,7 +137,6 @@ public class TaskPulseCli {
         out.println("    Without --output, prints to the console. Existing files are never overwritten.");
         out.println("  workspace export <archive.zip>");
         out.println("  workspace import <archive.zip|csv-directory> (replaces current workspace)");
-        out.println("  Project and task IDs may be full UUIDs or unique prefixes (at least 6 hexadecimal characters).");
         out.println("  exit / quit");
     }
 

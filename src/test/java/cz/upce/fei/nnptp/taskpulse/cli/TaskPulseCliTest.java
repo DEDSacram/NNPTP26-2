@@ -53,7 +53,7 @@ class TaskPulseCliTest {
         boolean continueRunning = cli.executeLine("help");
         assertThat(continueRunning).isTrue();
         assertThat(outContent.toString()).contains("Available commands:", "project add", "task add", "task update", "worklog log",
-                "--exceeded [<minutes>]", "unique prefixes", "6 hexadecimal characters");
+                "--exceeded [<minutes>]");
     }
 
     @Test
