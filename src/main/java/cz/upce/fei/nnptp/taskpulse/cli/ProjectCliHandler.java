@@ -52,7 +52,7 @@ final class ProjectCliHandler implements CliCommandHandler {
                     err.println("Usage: project show <project-id>");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveProjectId(args.get(1), projectService);
                 Project p = projectService.getProject(id);
                 out.println("ID:          " + p.getId());
                 out.println("Name:        " + p.getName());
@@ -63,7 +63,7 @@ final class ProjectCliHandler implements CliCommandHandler {
                     err.println("Usage: project edit <project-id> <name> [description]");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveProjectId(args.get(1), projectService);
                 String name = args.get(2);
                 String desc = args.size() > 3 ? args.get(3) : projectService.getProject(id).getDescription();
                 Project p = projectService.updateProject(id, name, desc);
@@ -74,7 +74,7 @@ final class ProjectCliHandler implements CliCommandHandler {
                     err.println("Usage: project delete <project-id>");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveProjectId(args.get(1), projectService);
                 projectService.deleteProject(id);
                 out.println("Project deleted: " + id);
             }

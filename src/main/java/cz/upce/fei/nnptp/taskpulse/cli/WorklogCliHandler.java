@@ -33,7 +33,7 @@ final class WorklogCliHandler implements CliCommandHandler {
                     err.println("Usage: worklog log <task-id> <durationMinutes> --author <author> [--desc <description>]");
                     return;
                 }
-                UUID taskId = TaskPulseCli.parseUuid(args.get(1));
+                UUID taskId = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 long duration;
                 try {
                     duration = Long.parseLong(args.get(2));
@@ -55,7 +55,7 @@ final class WorklogCliHandler implements CliCommandHandler {
                     err.println("Usage: worklog list <task-id>");
                     return;
                 }
-                UUID taskId = TaskPulseCli.parseUuid(args.get(1));
+                UUID taskId = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 Task task = taskService.getTask(taskId);
                 List<Worklog> worklogs = task.getWorklogs();
                 if (worklogs.isEmpty()) {
@@ -70,4 +70,5 @@ final class WorklogCliHandler implements CliCommandHandler {
             default -> err.println("Unknown worklog action: '" + action + "'");
         }
     }
+
 }

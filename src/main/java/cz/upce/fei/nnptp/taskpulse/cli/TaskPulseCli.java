@@ -34,7 +34,7 @@ public class TaskPulseCli {
         this.err = Objects.requireNonNull(err, "err must not be null");
         this.errorHandler = new CliErrorHandler(this.err);
         handlers.put("project", new ProjectCliHandler(projectService, out, err));
-        handlers.put("task", new TaskCliHandler(taskService, this::readLine, out, err));
+        handlers.put("task", new TaskCliHandler(projectService, taskService, this::readLine, out, err));
         handlers.put("worklog", new WorklogCliHandler(taskService, out, err));
         handlers.put("report", new ReportCliHandler(projectService, taskService, out, err, clock));
     }
@@ -137,6 +137,7 @@ public class TaskPulseCli {
         out.println("    Without --output, prints to the console. Existing files are never overwritten.");
         out.println("  workspace export <archive.zip>");
         out.println("  workspace import <archive.zip|csv-directory> (replaces current workspace)");
+        out.println("  Project and task IDs may be full UUIDs or unique prefixes (at least 6 hexadecimal characters).");
         out.println("  exit / quit");
     }
 
