@@ -79,6 +79,17 @@ class WorklogCliHandlerTest {
     }
 
     @Test
+    void logAndListAcceptSixCharacterTaskUuidPrefix() {
+        String prefix = taskId.toString().substring(0, 6);
+        handler.handle(List.of("log", prefix, "15", "--author", "Dev"));
+        assertThat(tasks.getTask(taskId).getWorklogs()).hasSize(1);
+
+        stdout.reset();
+        handler.handle(List.of("list", prefix));
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("15 min | Dev");
+    }
+
+    @Test
     void descriptionStartingWithDoubleDashIsStoredAndListed() {
         handler.handle(List.of("log", taskId.toString(), "40", "--author", "Dev",
                 "--desc=--verbose"));
