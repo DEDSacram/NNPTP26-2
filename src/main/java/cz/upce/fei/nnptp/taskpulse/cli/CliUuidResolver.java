@@ -66,7 +66,6 @@ final class CliUuidResolver {
 
     private static boolean isValidUuidPrefix(String value) {
         int hyphenPositionIndex = 0;
-        int hexDigitCount = 0;
         for (int i = 0; i < value.length(); i++) {
             char character = value.charAt(i);
             if (hyphenPositionIndex < HYPHEN_POSITIONS.length
@@ -81,9 +80,8 @@ final class CliUuidResolver {
                 if (!isHexDigit) {
                     return false;
                 }
-                hexDigitCount++;
             }
         }
-        return hexDigitCount >= MIN_PREFIX_LENGTH && hexDigitCount <= 32;
+        return true;
     }
 }
