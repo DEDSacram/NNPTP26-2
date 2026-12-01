@@ -1,5 +1,10 @@
 package cz.upce.fei.nnptp.taskpulse.cli;
 
+import cz.upce.fei.nnptp.taskpulse.domain.Project;
+import cz.upce.fei.nnptp.taskpulse.domain.Task;
+import cz.upce.fei.nnptp.taskpulse.service.ProjectService;
+import cz.upce.fei.nnptp.taskpulse.service.TaskService;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -14,7 +19,7 @@ final class CliUuidResolver {
 
     private CliUuidResolver() {}
 
-    static UUID resolve(String prefix, List<UUID> candidates) {
+    private static UUID resolve(String prefix, List<UUID> candidates) {
         Objects.requireNonNull(prefix, "UUID prefix must not be null");
         Objects.requireNonNull(candidates, "UUID candidates must not be null");
 
@@ -43,6 +48,20 @@ final class CliUuidResolver {
                     + String.join(", ", matches.stream().map(UUID::toString).toList()));
         }
         return matches.get(0);
+    }
+
+    static UUID resolveProjectId(String prefix, ProjectService projects) {
+        Objects.requireNonNull(projects, "ProjectService must not be null");
+        return resolve(prefix, projects.listProjects().stream()
+                .map(Project::getId)
+                .toList());
+    }
+
+    static UUID resolveTaskId(String prefix, TaskService tasks) {
+        Objects.requireNonNull(tasks, "TaskService must not be null");
+        return resolve(prefix, tasks.listTasks().stream()
+                .map(Task::getId)
+                .toList());
     }
 
     private static boolean isValidUuidPrefix(String value) {
