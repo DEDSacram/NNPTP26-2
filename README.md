@@ -23,12 +23,6 @@ The estimate overrun filter accepts both `task list --exceeded 10` and
 estimate by more than 10 minutes. `--exceeded` and `--exceeded=` use a zero-minute
 threshold. Negative or invalid thresholds are rejected.
 
-## UUID prefixes
-
-Commands that accept project or task IDs also accept a unique prefix of at least
-six hexadecimal characters. Full UUIDs continue to work. If a prefix matches
-multiple IDs, enter a longer prefix or the full UUID.
-
 ## Task creation options
 
 ```text
