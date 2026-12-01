@@ -79,6 +79,17 @@ class TaskCliHandlerTest {
     }
 
     @Test
+    void listAcceptsProjectPrefixWithLabelFilter() {
+        var task = tasks.createTask(projectId, "Selected", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(task.getId(), "backend");
+
+        handler.handle(List.of("list", "--project", projectId.toString().substring(0, 6),
+                "--label", "backend"));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("Selected");
+    }
+
+    @Test
     void addAcceptsDescriptionPriorityEstimateAndDueDate() {
         handler.handle(List.of("add", projectId.toString(), "Implement", "CSV escaping",
                 "--priority", "high", "--estimate", "90", "--due", "2026-12-01"));

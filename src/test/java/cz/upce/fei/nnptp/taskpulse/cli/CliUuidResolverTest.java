@@ -42,6 +42,13 @@ class CliUuidResolverTest {
     }
 
     @Test
+    void resolvesCanonicalHyphenatedPrefix() {
+        addProject(FIRST);
+        assertThat(CliUuidResolver.resolveProjectId(FIRST.toString().substring(0, 26), projectService))
+                .isEqualTo(FIRST);
+    }
+
+    @Test
     void acceptsFullUuidEvenWhenItIsNotInCandidates() {
         assertThat(CliUuidResolver.resolveProjectId(FIRST.toString(), projectService))
                 .isEqualTo(FIRST);
@@ -78,6 +85,26 @@ class CliUuidResolverTest {
     void rejectsMalformedPrefixes() {
         addProject(FIRST);
         assertThatThrownBy(() -> CliUuidResolver.resolveProjectId("not-a-uuid", projectService))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid UUID format");
+    }
+
+    @Test
+    void rejectsMissingHyphenAtCanonicalPosition() {
+        addProject(FIRST);
+        assertThatThrownBy(() -> CliUuidResolver.resolveProjectId("abcdef01x2345", projectService))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid UUID format");
+    }
+
+    @Test
+    void rejectsNonHexadecimalAndOverlongPrefixes() {
+        addProject(FIRST);
+        assertThatThrownBy(() -> CliUuidResolver.resolveProjectId("/12345", projectService))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid UUID format");
+        assertThatThrownBy(() -> CliUuidResolver.resolveProjectId(
+                        "abcdef01-2345-6789-abcd-ef01234567890", projectService))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Invalid UUID format");
     }
