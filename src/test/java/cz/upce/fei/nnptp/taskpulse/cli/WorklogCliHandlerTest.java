@@ -108,4 +108,28 @@ class WorklogCliHandlerTest {
                 .contains("10 min | Alice | Review", "20 min | Bob")
                 .doesNotContain("20 min | Bob | ");
     }
+
+    @Test
+    void listPrintsTotalRecordedTimeAfterRecords() {
+        tasks.logWork(taskId, 10, "Alice", "Review");
+        tasks.logWork(taskId, 20, "Bob", "");
+        tasks.logWork(taskId, 45, "Alice", "Fix");
+        handler.handle(List.of("list", taskId.toString()));
+        String[] lines = stdout.toString(StandardCharsets.UTF_8).strip().split("\\R");
+        assertThat(lines).hasSize(4);
+        assertThat(lines[3]).isEqualTo("Total: 75 min");
+    }
+
+    @Test
+    void listPrintsTotalForSingleRecord() {
+        tasks.logWork(taskId, 30, "Alice", "");
+        handler.handle(List.of("list", taskId.toString()));
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("Total: 30 min");
+    }
+
+    @Test
+    void listWithoutWorklogsDoesNotPrintTotal() {
+        handler.handle(List.of("list", taskId.toString()));
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).doesNotContain("Total:");
+    }
 }

@@ -178,6 +178,33 @@ class TaskCliHandlerTest {
     }
 
     @Test
+    void listFindsAllTasksWithTheExactLabel() {
+        var database = tasks.createTask(projectId, "Database change", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(database.getId(), "backend");
+        var endpoint = tasks.createTask(projectId, "API endpoint", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(endpoint.getId(), "api");
+        tasks.addLabel(endpoint.getId(), "backend");
+        var docs = tasks.createTask(projectId, "Backend documentation", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(docs.getId(), "backend-docs");
+
+        handler.handle(List.of("list", "--label", " BACKEND "));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8))
+                .contains(database.getTitle(), endpoint.getTitle()).doesNotContain(docs.getTitle());
+    }
+
+    @Test
+    void listReportsNoTasksWhenTheLabelDoesNotMatch() {
+        var task = tasks.createTask(projectId, "Documentation", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(task.getId(), "docs");
+
+        handler.handle(List.of("list", "--label", "backend"));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8).strip()).isEqualTo("No tasks found.");
+        assertThat(stderr.toString(StandardCharsets.UTF_8)).isEmpty();
+    }
+
+    @Test
     void labelsCanBeAddedAndRemoved() {
         var task = tasks.createTask(projectId, "Review", "", Priority.MEDIUM, null, null);
         handler.handle(List.of("label", "ADD", task.getId().toString(), "backend"));
