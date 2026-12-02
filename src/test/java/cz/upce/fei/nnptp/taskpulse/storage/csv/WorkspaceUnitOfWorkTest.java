@@ -9,8 +9,11 @@ import cz.upce.fei.nnptp.taskpulse.storage.TaskRepository;
 import cz.upce.fei.nnptp.taskpulse.storage.WorkspaceChangeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -105,6 +108,59 @@ class WorkspaceUnitOfWorkTest {
         try (IWorkspaceUnitOfWork unitOfWork = storage.openUnitOfWork()) {
             Project reloaded = unitOfWork.projects().findById(project.getId()).orElseThrow();
             assertThat(reloaded.getName()).isEqualTo("Original");
+        }
+    }
+
+    @Test
+    void unchangedWorkspaceCommitDoesNotReplaceStorage() {
+        CsvStorageManager storage = new CsvStorageManager(workspace);
+
+        try (IWorkspaceUnitOfWork unitOfWork = storage.openUnitOfWork()) {
+            unitOfWork.projects().save(new Project("Original"));
+            unitOfWork.commit();
+        }
+
+        CountingFileOperations operations = new CountingFileOperations();
+        CsvStorageManager trackedStorage = new CsvStorageManager(workspace, operations);
+
+        try (IWorkspaceUnitOfWork unitOfWork = trackedStorage.openUnitOfWork()) {
+            unitOfWork.projects().findAll();
+
+            assertThat(unitOfWork.hasChanges()).isFalse();
+
+            unitOfWork.commit();
+        }
+
+        assertThat(operations.moveCount).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "tasks.csv", "worklogs.csv" })
+    void unchangedCommitRecreatesMissingWorkspaceFile(String fileName) throws IOException {
+
+        CsvStorageManager storage = new CsvStorageManager(workspace);
+
+        try (IWorkspaceUnitOfWork unitOfWork = storage.openUnitOfWork()) {
+            unitOfWork.commit();
+        }
+
+        Path missingFile = workspace.resolve(fileName);
+        Files.delete(missingFile);
+
+        try (IWorkspaceUnitOfWork unitOfWork = storage.openUnitOfWork()) {
+            unitOfWork.commit();
+        }
+
+        assertThat(Files.isRegularFile(missingFile)).isTrue();
+    }
+
+    private static class CountingFileOperations extends WorkspaceFileOperations {
+        private int moveCount;
+
+        @Override
+        void moveAtomically(Path source, Path target) throws IOException {
+            moveCount++;
+            super.moveAtomically(source, target);
         }
     }
 

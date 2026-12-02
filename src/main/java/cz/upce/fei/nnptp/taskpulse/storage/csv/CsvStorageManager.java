@@ -79,6 +79,12 @@ public class CsvStorageManager {
         );
     }
 
+    boolean isWorkspaceInitialized() {
+        return Files.isRegularFile(dataDirectory.resolve(projectMapper.fileName()))
+                && Files.isRegularFile(dataDirectory.resolve(taskMapper.fileName()))
+                && Files.isRegularFile(dataDirectory.resolve(worklogMapper.fileName()));
+    }
+
     private LoadedWorkspace loadWorkspace() {
         return loadWorkspaceFrom(dataDirectory);
     }

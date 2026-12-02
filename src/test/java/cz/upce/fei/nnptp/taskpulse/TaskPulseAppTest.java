@@ -22,9 +22,13 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.nio.file.Files;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -138,6 +142,20 @@ class TaskPulseAppTest {
                 "Transitioning task to DONE...",
                 "Finished Task: Implement domain model state: DONE, worklogs: 2, variance: -15 min",
                 "=== Demo Finished Successfully ===");
+    }
+
+    @Test
+    void readOnlyCommandDoesNotModifyWorkspaceFiles() throws IOException {
+        TaskPulseApp.run(new String[] { "project", "add", "Original" }, dataDir);
+
+        Path projectsFile = dataDir.resolve("projects.csv");
+
+        FileTime originalTime = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+
+        Files.setLastModifiedTime(projectsFile, originalTime);
+
+        TaskPulseApp.run(new String[] { "project", "list" }, dataDir);
+        assertThat(Files.getLastModifiedTime(projectsFile)).isEqualTo(originalTime);
     }
 
     private Project onlyProject() {

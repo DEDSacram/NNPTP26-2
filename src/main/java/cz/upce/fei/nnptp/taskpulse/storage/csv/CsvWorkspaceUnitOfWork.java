@@ -65,10 +65,11 @@ final class CsvWorkspaceUnitOfWork implements IWorkspaceUnitOfWork {
         requireActive();
 
         try {
-            storageManager.commitAtomically(
-                    projectRepository,
-                    taskRepository
-            );
+            if (hasChanges() || !storageManager.isWorkspaceInitialized()) {
+                storageManager.commitAtomically(
+                        projectRepository,
+                        taskRepository);
+            }
             state = WorkspaceUnitOfWorkState.COMMITTED;
         } catch (RuntimeException exception) {
             state = WorkspaceUnitOfWorkState.FAILED;
