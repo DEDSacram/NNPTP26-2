@@ -11,10 +11,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -135,10 +137,18 @@ class TaskCliHandlerTest {
         assertThat(tasks.listTasks()).isEmpty();
     }
 
-    @Test
-    void addRejectsDuplicateDescription() {
-        assertThatThrownBy(() -> handler.handle(
-                List.of("add", projectId.toString(), "Implement", "positional", "--desc=option")))
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void addRejectsDuplicateDescription(boolean equalsSyntax) {
+        List<String> args = new ArrayList<>(List.of("add", projectId.toString(), "Implement", "positional"));
+        if (equalsSyntax) {
+            args.add("--desc=option");
+        } else {
+            args.add("--desc");
+            args.add("option");
+        }
+
+        assertThatThrownBy(() -> handler.handle(args))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Description specified more than once");
         assertThat(tasks.listTasks()).isEmpty();
