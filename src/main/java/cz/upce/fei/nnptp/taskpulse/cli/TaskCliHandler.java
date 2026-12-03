@@ -3,6 +3,7 @@ package cz.upce.fei.nnptp.taskpulse.cli;
 import cz.upce.fei.nnptp.taskpulse.domain.Priority;
 import cz.upce.fei.nnptp.taskpulse.domain.Task;
 import cz.upce.fei.nnptp.taskpulse.domain.TaskState;
+import cz.upce.fei.nnptp.taskpulse.service.ProjectService;
 import cz.upce.fei.nnptp.taskpulse.service.TaskQuery;
 import cz.upce.fei.nnptp.taskpulse.service.TaskService;
 import cz.upce.fei.nnptp.taskpulse.service.TaskSortOrder;
@@ -16,12 +17,15 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 final class TaskCliHandler implements CliCommandHandler {
+    private final ProjectService projectService;
     private final TaskService taskService;
     private final Supplier<String> input;
     private final PrintStream out;
     private final PrintStream err;
 
-    TaskCliHandler(TaskService taskService, Supplier<String> input, PrintStream out, PrintStream err) {
+    TaskCliHandler(ProjectService projectService, TaskService taskService, Supplier<String> input,
+                   PrintStream out, PrintStream err) {
+        this.projectService = projectService;
         this.taskService = taskService;
         this.input = input;
         this.out = out;
@@ -42,7 +46,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     err.println("Usage: task add <project-id> <title> [description] [--priority <priority>] [--estimate <minutes>] [--due <YYYY-MM-DD>]");
                     return;
                 }
-                UUID projectId = TaskPulseCli.parseUuid(args.get(1));
+                UUID projectId = CliUuidResolver.resolveProjectId(args.get(1), projectService);
                 String title = args.get(2);
                 int i = 3;
                 String desc = "";
@@ -69,7 +73,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     err.println("Usage: task update <task-id> <--title|--description|--priority|--estimate|--due> <value> [...]");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 Task existing = taskService.getTask(id);
                 String title = existing.getTitle();
                 String description = existing.getDescription();
@@ -103,7 +107,7 @@ final class TaskCliHandler implements CliCommandHandler {
                 LocalDate fromDate = null;
                 LocalDate toDate = null;
                 if (options.has("--project")) {
-                    qb.projectId(TaskPulseCli.parseUuid(options.get("--project")));
+                    qb.projectId(CliUuidResolver.resolveProjectId(options.get("--project"), projectService));
                 }
                 if (options.has("--state")) {
                     qb.state(parseState(options.get("--state")));
@@ -151,7 +155,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     err.println("Usage: task show <task-id>");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 Task t = taskService.getTask(id);
                 out.println("ID:          " + t.getId());
                 out.println("Project:     " + t.getProjectId());
@@ -171,7 +175,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     err.println("Usage: task transition <task-id> <state>");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 TaskState nextState = parseState(args.get(2));
                 Task t = taskService.transitionTask(id, nextState);
                 out.println("Task " + t.getId() + " transitioned to " + t.getState());
@@ -182,7 +186,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     return;
                 }
                 String sub = args.get(1).toLowerCase(Locale.ROOT);
-                UUID id = TaskPulseCli.parseUuid(args.get(2));
+                UUID id = CliUuidResolver.resolveTaskId(args.get(2), taskService);
                 String label = args.get(3);
                 if ("add".equals(sub)) {
                     taskService.addLabel(id, label);
@@ -199,7 +203,7 @@ final class TaskCliHandler implements CliCommandHandler {
                     err.println("Usage: task delete <task-id> [--yes]");
                     return;
                 }
-                UUID id = TaskPulseCli.parseUuid(args.get(1));
+                UUID id = CliUuidResolver.resolveTaskId(args.get(1), taskService);
                 Task task = taskService.getTask(id);
                 CliOptions options = CliOptions.parse(args, 2);
                 if (!options.has("--yes") && !confirmDeletion(task)) {

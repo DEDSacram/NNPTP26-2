@@ -79,6 +79,12 @@ class ReportCliHandlerTest {
         assertThat(stderr.toString(StandardCharsets.UTF_8)).isEmpty();
     }
 
+    @Test
+    void exportAcceptsSixCharacterProjectUuidPrefix() {
+        handler.handle(List.of("export", projectId.toString().substring(0, 6), "--format", "markdown"));
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("Course", "Implementation");
+    }
+
 
 
 }

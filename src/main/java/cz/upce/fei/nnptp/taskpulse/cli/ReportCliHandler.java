@@ -47,7 +47,7 @@ final class ReportCliHandler implements CliCommandHandler {
             throw new IllegalArgumentException("Usage: " + USAGE);
         }
 
-        UUID projectId = TaskPulseCli.parseUuid(args.get(1));
+        UUID projectId = CliUuidResolver.resolveProjectId(args.get(1), projectService);
         String format = null;
         Path output = null;
 

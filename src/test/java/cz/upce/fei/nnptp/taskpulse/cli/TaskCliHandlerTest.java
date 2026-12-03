@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.*;
 class TaskCliHandlerTest {
     private ByteArrayOutputStream stdout;
     private ByteArrayOutputStream stderr;
+    private ProjectService projects;
     private TaskService tasks;
     private TaskCliHandler handler;
     private UUID projectId;
@@ -33,10 +34,10 @@ class TaskCliHandlerTest {
         stderr = new ByteArrayOutputStream();
         var projectRepo = new InMemoryProjectRepository();
         var taskRepo = new InMemoryTaskRepository();
-        var projects = new ProjectService(projectRepo, taskRepo);
+        projects = new ProjectService(projectRepo, taskRepo);
         tasks = new TaskService(taskRepo, projectRepo);
         projectId = projects.createProject("Course", "").getId();
-        handler = new TaskCliHandler(tasks, () -> "n",
+        handler = new TaskCliHandler(projects, tasks, () -> "n",
                 new PrintStream(stdout, true, StandardCharsets.UTF_8),
                 new PrintStream(stderr, true, StandardCharsets.UTF_8));
     }
@@ -63,6 +64,29 @@ class TaskCliHandlerTest {
         assertThat(task.getDescription()).isEmpty();
         assertThat(task.getPriority()).isEqualTo(Priority.MEDIUM);
         assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("Task created:");
+    }
+
+    @Test
+    void projectAndTaskArgumentsAcceptSixCharacterUuidPrefixes() {
+        handler.handle(List.of("add", projectId.toString().substring(0, 6), "Implement"));
+        var task = tasks.listTasks().get(0);
+        assertThat(task.getProjectId()).isEqualTo(projectId);
+
+        stdout.reset();
+        handler.handle(List.of("show", task.getId().toString().substring(0, 6)));
+        assertThat(stdout.toString(StandardCharsets.UTF_8))
+                .contains(task.getId().toString(), "Title:       Implement");
+    }
+
+    @Test
+    void listAcceptsProjectPrefixWithLabelFilter() {
+        var task = tasks.createTask(projectId, "Selected", "", Priority.MEDIUM, null, null);
+        tasks.addLabel(task.getId(), "backend");
+
+        handler.handle(List.of("list", "--project", projectId.toString().substring(0, 6),
+                "--label", "backend"));
+
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("Selected");
     }
 
     @Test

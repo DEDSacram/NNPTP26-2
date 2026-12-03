@@ -66,6 +66,14 @@ class ProjectCliHandlerTest {
     }
 
     @Test
+    void showResolvesProjectBySixCharacterUuidPrefix() {
+        var project = service.createProject("School", "");
+        handler.handle(List.of("show", project.getId().toString().substring(0, 6)));
+        assertThat(stdout.toString(StandardCharsets.UTF_8))
+                .contains(project.getId().toString(), "Name:        School");
+    }
+
+    @Test
     void listIncludesDescriptionOnlyWhenPresent() {
         service.createProject("Alpha", "");
         service.createProject("Beta", "Coursework");

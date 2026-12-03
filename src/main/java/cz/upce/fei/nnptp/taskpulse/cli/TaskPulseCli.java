@@ -34,7 +34,7 @@ public class TaskPulseCli {
         this.err = Objects.requireNonNull(err, "err must not be null");
         this.errorHandler = new CliErrorHandler(this.err);
         handlers.put("project", new ProjectCliHandler(projectService, this::readLine, out, err));
-        handlers.put("task", new TaskCliHandler(taskService, this::readLine, out, err));
+        handlers.put("task", new TaskCliHandler(projectService, taskService, this::readLine, out, err));
         handlers.put("worklog", new WorklogCliHandler(taskService, out, err));
         handlers.put("report", new ReportCliHandler(projectService, taskService, out, err, clock));
     }
