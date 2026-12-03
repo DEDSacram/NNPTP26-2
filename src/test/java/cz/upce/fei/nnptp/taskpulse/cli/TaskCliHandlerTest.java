@@ -110,6 +110,40 @@ class TaskCliHandlerTest {
         assertThat(task.getDueDate()).isNull();
     }
 
+    @Test
+    void addAcceptsSwitchLikeDescriptionWithEqualsSyntax() {
+        handler.handle(List.of("add", projectId.toString(), "Implement", "--desc=--verbose details"));
+
+        assertThat(tasks.listTasks()).hasSize(1);
+        assertThat(tasks.listTasks().get(0).getDescription()).isEqualTo("--verbose details");
+    }
+
+    @Test
+    void addAcceptsDescriptionWithSpaceSyntax() {
+        handler.handle(List.of("add", projectId.toString(), "Implement", "--desc", "plain description"));
+
+        assertThat(tasks.listTasks()).hasSize(1);
+        assertThat(tasks.listTasks().get(0).getDescription()).isEqualTo("plain description");
+    }
+
+    @Test
+    void addRejectsSwitchLikeDescriptionWithSpaceSyntax() {
+        assertThatThrownBy(() -> handler.handle(
+                List.of("add", projectId.toString(), "Implement", "--desc", "--verbose details")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Missing value for --desc");
+        assertThat(tasks.listTasks()).isEmpty();
+    }
+
+    @Test
+    void addRejectsDuplicateDescription() {
+        assertThatThrownBy(() -> handler.handle(
+                List.of("add", projectId.toString(), "Implement", "positional", "--desc=option")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Description specified more than once");
+        assertThat(tasks.listTasks()).isEmpty();
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "--priority|URGENT|Invalid priority",
